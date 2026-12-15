@@ -63,12 +63,12 @@ Fonts: Dela Gothic One (headings, numbers and kanji) and Zen Kaku Gothic New (bo
 ## Content to confirm with the client
 
 - Menu cards (`index.html`, the `.dish` cards): each category shows "From ₹200" as a placeholder starting price. Replace it with real dishes and prices when available.
-- Hours: 12:00 PM – 11:00 PM, confirmed by the owner. The data for Google (`vite.config.js`) lists them for all seven days, as the Google listing does; change it there if there is a weekly closing day.
+- Hours: 6:00 PM – 1:00 AM, as given by the owner. The data for Google (`vite.config.js`) lists them for all seven days, as the Google listing does; change it there if there is a weekly closing day.
 - The 3D bowl is modelled on a reference photo from the owner: curly noodles in amber broth with shredded chicken, bok choy, jammy egg halves, jalapeño, cilantro, spring onion and sautéed onion. Adjust the labels in `index.html` if the house bowl differs.
 - Rating (4.2 on Google) comes from the Google listing as of December 2026.
 - Menu card photos (`public/img/menu/`) and the link-preview image (`public/og-image.jpg`) are stock photos, free for commercial use under the [Unsplash License](https://unsplash.com/license). Swap them for the restaurant's own food photos when available (same file names; 720×540 and 400×300 WebP, and 1200×630 JPG for the preview). Credits:
   - Ramen Bowls and link preview: [Zulfahmi Al Ridhawi](https://unsplash.com/photos/delicious-ramen-bowl-with-various-toppings-i9CTW2YcyfQ)
   - Katsu Rice Bowls: [Stefen Tan](https://unsplash.com/photos/fried-dish-on-round-black-plate-_sfMD-OhFR8)
   - Korean Glazed: [Jim Sosengphet](https://unsplash.com/photos/a-plate-of-food-that-is-sitting-on-a-table-CgXEzyC2fNA)
-  - Lunch Till Late: [Saranjeet Singh](https://unsplash.com/photos/a-person-holding-a-wooden-spoon-full-of-noodles-YAHJhhjD3lo)
+  - Late-Night Ramen: [Saranjeet Singh](https://unsplash.com/photos/a-person-holding-a-wooden-spoon-full-of-noodles-YAHJhhjD3lo)
   - Full Menu: [Borzoo Moazami](https://unsplash.com/photos/person-holding-black-iphone-5-taking-photo-of-moon-RMCHhAxXbWE)

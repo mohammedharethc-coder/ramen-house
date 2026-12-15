@@ -92,8 +92,8 @@ function seo(mode) {
         openingHoursSpecification: {
           '@type': 'OpeningHoursSpecification',
           dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
-          opens: '12:00',
-          closes: '23:00',
+          opens: '18:00',
+          closes: '01:00', // after midnight, so the next day
         },
         hasMap: MAPS,
         sameAs: ['https://www.instagram.com/ramenhouseindia/', MAPS],
