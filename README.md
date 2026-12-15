@@ -14,15 +14,24 @@ npm run fonts    # re-trim the self-hosted fonts after adding new Japanese words
 
 ## Web address, sitemap and link previews
 
-Set the site's address before building, in a `.env` file next to `package.json`:
+The site is live at https://mohammedharethc-coder.github.io/ramen-house/. Every push to `main` rebuilds and publishes it (`.github/workflows/deploy.yml`), and that build fills in the address by itself.
+
+To build for another host, set the site's address first, in a `.env` file next to `package.json`:
 
 ```
 SITE_URL=https://your-domain.in
 ```
 
-The build then writes `sitemap.xml`, `robots.txt` (pointing to the sitemap), the canonical link, `og:url` and the share image's full address. On Vercel and Netlify the address is filled in automatically if `SITE_URL` is missing. Without any address the build still works but leaves those out and prints a warning. This is set up in `vite.config.js`, which also adds Google's "Restaurant" structured data (name, address, phone, cuisine, Instagram, Maps listing).
+The build then writes `sitemap.xml`, `robots.txt` (pointing to the sitemap), the canonical link, `og:url` and the share image's full address. On Vercel and Netlify the address is filled in automatically if `SITE_URL` is missing. Without any address the build still works but leaves those out and prints a warning. This is set up in `vite.config.js`, which also adds Google's "Restaurant" structured data (name, address, map position, phone, cuisine, photos, Instagram, Maps listing) and lists every menu photo in the sitemap for Google Images. `404.html` is the page shown for addresses that don't exist.
 
 Every section has its own link: `/#broth`, `/#bowl`, `/#menu`, `/#slurp`, `/#numbers`, `/#visit`. Opening one scrolls to that section once the page has loaded, the menu links update the address bar, and Back works. The map and "Get directions" open the restaurant's own Google Maps listing (`maps.google.com/?cid=12399945402458445863`, "Ramen House Thane").
+
+## Security
+
+- **Content-Security-Policy** (`security()` in `vite.config.js`, builds only): the browser runs and loads only the site's own files plus the Google map. Adding a new outside service (analytics, a chat or booking widget, another embed) needs its address added there, or the browser will block it. Writing HTML from script (`innerHTML`) is refused too; build elements instead.
+- **Framing**: GitHub Pages can't send the header that forbids other sites from framing the page, so `src/main.js` covers the page with a link to the real site when it is framed.
+- **Section links**: the part after `#` in the address is only accepted as the name of a section.
+- **Deploys**: the GitHub Actions are pinned to exact commits, each job has only the access it needs, and npm packages can't run install scripts. Run `npm audit` now and then.
 
 ## Speed
 

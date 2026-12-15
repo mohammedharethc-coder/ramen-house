@@ -1,3 +1,5 @@
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { defineConfig, loadEnv } from 'vite';
 
 // The site's public address (for example https://ramenhouse.in), used for the canonical link,
@@ -20,12 +22,50 @@ const MAPS = 'https://maps.google.com/?cid=12399945402458445863'; // the restaur
 // <account>.github.io/ramen-house. The GitHub Pages workflow sets BASE_PATH.
 const base = (process.env.BASE_PATH || '/').replace(/\/*$/, '/');
 
+// Content-Security-Policy: the browser runs and loads only what this site ships, plus the
+// Google map. Anything injected into the page (script, style, image, form, frame) is refused.
+// It sits in a <meta> tag because GitHub Pages can't send headers. Builds only: the dev
+// server needs inline styles and a websocket.
+function security() {
+  return {
+    name: 'ramen-house-security',
+    apply: 'build',
+    transformIndexHtml: {
+      order: 'post',
+      handler(html) {
+        const inline = [...html.matchAll(/<style>([\s\S]*?)<\/style>/g)]
+          .map((m) => `'sha256-${createHash('sha256').update(m[1]).digest('base64')}'`);
+        const policy = [
+          "default-src 'none'",
+          "script-src 'self'",
+          ["style-src 'self'", ...inline].join(' '),
+          "img-src 'self' data:",
+          "font-src 'self'",
+          "connect-src 'self'",
+          'frame-src https://maps.google.com https://www.google.com',
+          "base-uri 'none'",
+          "form-action 'none'",
+          "require-trusted-types-for 'script'", // writing HTML from script (innerHTML) is refused
+        ].join('; ');
+        // First thing after the charset: a policy only covers what comes after it.
+        const charset = '<meta charset="UTF-8" />';
+        if (!html.includes(charset)) throw new Error('Content-Security-Policy: charset tag not found');
+        return html.replace(charset, `${charset}\n    <meta http-equiv="Content-Security-Policy" content="${policy}" />`);
+      },
+    },
+  };
+}
+
+// Every menu photo used in index.html, in its large size.
+const photos = () => [...new Set(readFileSync('index.html', 'utf8').match(/\/img\/menu\/[\w-]+-720\.webp/g))];
+
 function seo(mode) {
   const url = siteUrl(mode);
   const abs = (path) => (url ? url + path : base + path.slice(1));
   return {
     name: 'ramen-house-seo',
     transformIndexHtml(html, ctx) {
+      if (ctx.path.endsWith('/404.html')) return undefined; // not a page for search engines
       // Start downloading the 3D bowl together with the page script, not after it.
       const preload = Object.values(ctx.bundle || {})
         .filter((c) => c.type === 'chunk' && c.name === 'RamenScene')
@@ -45,12 +85,14 @@ function seo(mode) {
           streetAddress: 'Shop No. 27, MM Valley Complex, Central Heights',
           addressLocality: 'Mumbra, Thane',
           addressRegion: 'Maharashtra',
+          postalCode: '400612',
           addressCountry: 'IN',
         },
+        geo: { '@type': 'GeoCoordinates', latitude: 19.1740252, longitude: 73.030411 },
         hasMap: MAPS,
         sameAs: ['https://www.instagram.com/ramenhouseindia/', MAPS],
-        image: abs('/og-image.jpg'),
-        ...(url && { url: url + '/' }),
+        image: ['/og-image.jpg', ...photos()].map(abs),
+        ...(url && { '@id': url + '/#restaurant', url: url + '/', hasMenu: url + '/#menu' }),
       };
       const tags = [
         { tag: 'meta', attrs: { property: 'og:image', content: abs('/og-image.jpg') } },
@@ -76,11 +118,13 @@ function seo(mode) {
       this.emitFile({ type: 'asset', fileName: 'robots.txt', source: robots });
       if (!url) return;
       // One page: the sections (#menu, #visit, ...) are parts of it, not separate pages.
+      // The photos are listed too, so Google Images can find them.
+      const images = photos().map((p) => `\n    <image:image><image:loc>${url}${p}</image:loc></image:image>`).join('');
       const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>${url}/</loc>
-    <lastmod>${new Date().toISOString().slice(0, 10)}</lastmod>
+    <lastmod>${new Date().toISOString().slice(0, 10)}</lastmod>${images}
   </url>
 </urlset>
 `;
@@ -91,8 +135,9 @@ function seo(mode) {
 
 export default defineConfig(({ mode }) => ({
   base,
-  plugins: [seo(mode)],
+  plugins: [seo(mode), security()],
   build: {
+    rolldownOptions: { input: { main: 'index.html', 404: '404.html' } },
     // three.js is one ~520 kB file of its own; it now loads alongside the page, not before it.
     chunkSizeWarningLimit: 650,
   },

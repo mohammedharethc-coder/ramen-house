@@ -1,10 +1,12 @@
 <!doctype html>
-<html lang="en">
+<html lang="en-IN">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Ramen House | Where Noodles Meet Soul | Mumbra, Thane</title>
-    <meta name="description" content="Ramen House, Mumbra: steaming ramen, katsu rice bowls and Korean glazed bites. Where Noodles Meet Soul. Shop No. 27, MM Valley Complex, Central Heights, Mumbra." />
+    <title>Ramen House Mumbra | Ramen Restaurant in Thane</title>
+    <meta name="description" content="Ramen House, Mumbra: steaming ramen, katsu rice bowls and Korean glazed bites from ₹200. Find us at MM Valley Complex, Central Heights, Thane." />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
     <meta name="theme-color" content="#000000" />
     <meta property="og:title" content="Ramen House | Where Noodles Meet Soul" />
     <meta property="og:description" content="Steaming ramen, katsu rice bowls and Korean glazed bites in Mumbra, Thane." />
@@ -12,6 +14,7 @@
     <meta property="og:site_name" content="Ramen House" />
     <meta property="og:locale" content="en_IN" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <!-- Self-hosted fonts, trimmed to the characters the site uses (npm run fonts) -->
     <link rel="preload" href="/fonts/dela-gothic-one-400.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/zen-kaku-gothic-new-400.woff2" as="font" type="font/woff2" crossorigin />
@@ -32,7 +35,7 @@
     <div class="bg" aria-hidden="true"></div>
     <div class="glow" aria-hidden="true"></div>
     <div class="bg-kanji" aria-hidden="true"><span lang="ja">麺と魂</span></div>
-    <canvas id="webgl" aria-hidden="true"></canvas>
+    <canvas id="webgl" role="img" aria-label="3D bowl of ramen with noodles, shredded chicken, egg halves, jalapeño, bok choy and herbs, with chopsticks resting on top"></canvas>
     <div class="labels" aria-hidden="true">
       <div class="label" data-label="chicken"><span class="label__dot"></span><span class="label__line"></span><span class="label__text"><small>01</small>Shredded Chicken</span></div>
       <div class="label" data-label="jalapeno"><span class="label__dot"></span><span class="label__line"></span><span class="label__text"><small>02</small>Jalapeño</span></div>
@@ -122,6 +125,7 @@
             <p class="kicker"><span lang="ja">具</span>What goes in</p>
             <h2 class="h2" data-split>Built layer by layer.</h2>
             <p class="anatomy__hint" data-reveal>Keep scrolling and watch it come apart.</p>
+            <p class="sr-only">In the bowl: shredded chicken, jalapeño, bok choy, cilantro and spring onion, sautéed onion and a jammy egg.</p>
           </div>
           <div class="stage anatomy__stage" data-stage="anatomy" aria-hidden="true"></div>
         </div>
@@ -203,11 +207,11 @@
           <div class="container lift__grid">
             <div class="lift__copy">
             <p class="kicker"><span lang="ja">啜る</span>The ritual</p>
-            <div class="lift__words" role="heading" aria-level="2" aria-label="Lift. Slurp. Repeat.">
+            <h2 class="lift__words" aria-label="Lift. Slurp. Repeat.">
               <span class="lift__word" aria-hidden="true">Lift.</span>
               <span class="lift__word" aria-hidden="true">Slurp.</span>
               <span class="lift__word" aria-hidden="true">Repeat.</span>
-            </div>
+            </h2>
             <p class="lift__note">Ramen is meant to be loud. Slurping cools the noodles and pulls in the aroma, so go ahead: nobody here is judging.</p>
             </div>
             <div class="stage lift__stage" data-stage="lift" aria-hidden="true"></div>
@@ -274,10 +278,11 @@
               <a class="btn btn--red" href="https://maps.google.com/?cid=12399945402458445863" target="_blank" rel="noopener" data-magnetic>Get directions ↗</a>
               <a class="btn btn--ghost" href="tel:+918422966529" data-magnetic>Call now</a>
             </div>
-            <a class="map" href="https://maps.google.com/?cid=12399945402458445863" target="_blank" rel="noopener" data-reveal aria-label="Open Ramen House in Google Maps">
-              <iframe title="Map showing Ramen House in Mumbra" loading="lazy" tabindex="-1" referrerpolicy="no-referrer-when-downgrade" data-src="https://maps.google.com/maps?cid=12399945402458445863&amp;z=16&amp;output=embed"></iframe>
-              <span class="map__pill">Open in Google Maps ↗</span>
-            </a>
+            <div class="map" data-reveal>
+              <!-- sandbox: Google's map may draw itself, but can't open windows or move this page -->
+              <iframe title="Map showing Ramen House in Mumbra" loading="lazy" tabindex="-1" sandbox="allow-scripts allow-same-origin" referrerpolicy="strict-origin-when-cross-origin" data-src="https://maps.google.com/maps?cid=12399945402458445863&amp;z=16&amp;output=embed"></iframe>
+              <a class="map__link" href="https://maps.google.com/?cid=12399945402458445863" target="_blank" rel="noopener" aria-label="Open Ramen House in Google Maps"><span class="map__pill">Open in Google Maps ↗</span></a>
+            </div>
           </div>
           <div class="stage visit__stage" data-stage="visit" aria-hidden="true"></div>
         </div>

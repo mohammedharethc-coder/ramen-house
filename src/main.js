@@ -8,19 +8,30 @@ import { splitText } from './split.js';
 gsap.registerPlugin(ScrollTrigger);
 
 const root = document.documentElement;
+
+// Clickjacking guard. GitHub Pages can't send the header that forbids framing, so if another
+// site loads this page inside a frame, cover it with one link that opens the real address.
+if (window.top !== window.self) {
+  const cover = document.createElement('a');
+  cover.className = 'framed';
+  cover.href = location.origin + location.pathname;
+  cover.target = '_top';
+  cover.textContent = 'Open the Ramen House website ↗';
+  document.body.append(cover);
+}
+
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 const isNarrow = () => window.innerWidth < 900 || window.innerWidth / window.innerHeight < 0.85;
 
 // Every section has its own address (/#broth, /#menu, /#visit ...). A link like that opens
 // the page and, once it has loaded, scrolls to that section.
+// The address is untrusted (anyone can write a link), so it is only ever looked up as the
+// name of one of the page's sections, never run as a selector.
 const sectionFor = (hash) => {
-  if (!hash || hash.length < 2) return null;
-  try {
-    return document.querySelector(decodeURIComponent(hash));
-  } catch {
-    return null;
-  }
+  const id = (hash || '').slice(1);
+  const el = /^[a-z]+$/.test(id) ? document.getElementById(id) : null;
+  return el && el.matches('main > section') ? el : null;
 };
 let pendingTarget = sectionFor(location.hash);
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
@@ -191,7 +202,7 @@ gsap.to('.bg-kanji span', {
 
 /* ---------- Tapes (marquees), sped up by scroll, paused while off screen ---------- */
 const tapes = gsap.utils.toArray('.tape__track').map((trackEl, i) => {
-  trackEl.innerHTML += trackEl.innerHTML;
+  trackEl.append(...[...trackEl.children].map((n) => n.cloneNode(true)));
   const dir = i % 2 ? -1 : 1;
   return gsap.fromTo(trackEl, { xPercent: dir > 0 ? -50 : 0 }, { xPercent: dir > 0 ? 0 : -50, duration: 26, ease: 'none', repeat: -1, paused: true });
 });
