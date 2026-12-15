@@ -23,7 +23,7 @@ const MAPS = 'https://maps.google.com/?cid=12399945402458445863'; // the restaur
 const base = (process.env.BASE_PATH || '/').replace(/\/*$/, '/');
 
 // Content-Security-Policy: the browser runs and loads only what this site ships, plus the
-// Google map. Anything injected into the page (script, style, image, form, frame) is refused.
+// Google map (only once the visitor asks for it). Anything injected into the page (script, style, image, form, frame) is refused.
 // It sits in a <meta> tag because GitHub Pages can't send headers. Builds only: the dev
 // server needs inline styles and a websocket.
 function security() {
@@ -59,13 +59,28 @@ function security() {
 // Every menu photo used in index.html, in its large size.
 const photos = () => [...new Set(readFileSync('index.html', 'utf8').match(/\/img\/menu\/[\w-]+-720\.webp/g))];
 
+const LEGAL = ['privacy.html', 'terms.html'];
+
 function seo(mode) {
   const url = siteUrl(mode);
   const abs = (path) => (url ? url + path : base + path.slice(1));
   return {
     name: 'ramen-house-seo',
     transformIndexHtml(html, ctx) {
-      if (ctx.path.endsWith('/404.html')) return undefined; // not a page for search engines
+      const page = ctx.path.replace(/^.*\/|index\.html$/g, ''); // '' for the home page
+      if (page === '404.html') return undefined; // not a page for search engines
+      const share = [
+        ...(url ? [
+          { tag: 'link', attrs: { rel: 'canonical', href: `${url}/${page}` } },
+          { tag: 'meta', attrs: { property: 'og:url', content: `${url}/${page}` } },
+        ] : []),
+        { tag: 'meta', attrs: { property: 'og:image', content: abs('/og-image.jpg') } },
+        { tag: 'meta', attrs: { property: 'og:image:width', content: '1200' } },
+        { tag: 'meta', attrs: { property: 'og:image:height', content: '630' } },
+        { tag: 'meta', attrs: { property: 'og:image:alt', content: '3D bowl of ramen on a red circle, with the words Where Noodles Meet Soul' } },
+        { tag: 'meta', attrs: { name: 'twitter:card', content: 'summary_large_image' } },
+      ];
+      if (page) return share.map((t) => ({ ...t, injectTo: 'head' })); // privacy, terms
       // Start downloading the 3D bowl together with the page script, not after it.
       const preload = Object.values(ctx.bundle || {})
         .filter((c) => c.type === 'chunk' && c.name === 'RamenScene')
@@ -97,24 +112,11 @@ function seo(mode) {
         },
         hasMap: MAPS,
         sameAs: ['https://www.instagram.com/ramenhouseindia/', MAPS],
-        image: ['/og-image.jpg', ...photos()].map(abs),
+        image: abs('/og-image.jpg'), // the menu photos are stock images, so they are not listed as the restaurant's
         ...(url && { '@id': url + '/#restaurant', url: url + '/', hasMenu: url + '/#menu' }),
       };
-      const tags = [
-        { tag: 'meta', attrs: { property: 'og:image', content: abs('/og-image.jpg') } },
-        { tag: 'meta', attrs: { property: 'og:image:width', content: '1200' } },
-        { tag: 'meta', attrs: { property: 'og:image:height', content: '630' } },
-        { tag: 'meta', attrs: { property: 'og:image:alt', content: 'A bowl of ramen with chicken, egg and spring onion' } },
-        { tag: 'meta', attrs: { name: 'twitter:card', content: 'summary_large_image' } },
-        { tag: 'script', attrs: { type: 'application/ld+json' }, children: JSON.stringify(restaurant) },
-      ];
-      if (url) {
-        tags.unshift(
-          { tag: 'link', attrs: { rel: 'canonical', href: url + '/' } },
-          { tag: 'meta', attrs: { property: 'og:url', content: url + '/' } },
-        );
-      }
-      return [...preload, ...tags].map((t) => ({ ...t, injectTo: 'head' }));
+      const data = { tag: 'script', attrs: { type: 'application/ld+json' }, children: JSON.stringify(restaurant) };
+      return [...preload, ...share, data].map((t) => ({ ...t, injectTo: 'head' }));
     },
     generateBundle() {
       if (!url) {
@@ -123,7 +125,7 @@ function seo(mode) {
       const robots = ['User-agent: *', 'Allow: /', ...(url ? ['', `Sitemap: ${url}/sitemap.xml`] : [])].join('\n') + '\n';
       this.emitFile({ type: 'asset', fileName: 'robots.txt', source: robots });
       if (!url) return;
-      // One page: the sections (#menu, #visit, ...) are parts of it, not separate pages.
+      // The home page's sections (#menu, #visit, ...) are parts of it, not separate pages.
       // The photos are listed too, so Google Images can find them.
       const images = photos().map((p) => `\n    <image:image><image:loc>${url}${p}</image:loc></image:image>`).join('');
       const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
@@ -132,6 +134,7 @@ function seo(mode) {
     <loc>${url}/</loc>
     <lastmod>${new Date().toISOString().slice(0, 10)}</lastmod>${images}
   </url>
+${LEGAL.map((f) => `  <url><loc>${url}/${f}</loc></url>`).join('\n')}
 </urlset>
 `;
       this.emitFile({ type: 'asset', fileName: 'sitemap.xml', source: sitemap });
@@ -143,7 +146,7 @@ export default defineConfig(({ mode }) => ({
   base,
   plugins: [seo(mode), security()],
   build: {
-    rolldownOptions: { input: { main: 'index.html', 404: '404.html' } },
+    rolldownOptions: { input: { main: 'index.html', 404: '404.html', privacy: 'privacy.html', terms: 'terms.html' } },
     // three.js is one ~520 kB file of its own; it now loads alongside the page, not before it.
     chunkSizeWarningLimit: 650,
   },

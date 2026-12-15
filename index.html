@@ -17,25 +17,21 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <!-- Self-hosted fonts, trimmed to the characters the site uses (npm run fonts) -->
     <link rel="preload" href="/fonts/dela-gothic-one-400.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/fonts/zen-kaku-gothic-new-400.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/line-seed-jp-400.woff2" as="font" type="font/woff2" crossorigin />
     <noscript><style>.preloader{display:none}</style></noscript>
   </head>
   <body>
-    <!-- Loader -->
+    <a class="skip" href="#menu">Skip to the food menu</a>
+    <a class="skip" href="#visit">Skip to address and hours</a>
+
+    <!-- Loader: the brand's red circle, which then becomes the one behind the bowl -->
     <div class="preloader" aria-hidden="true">
-      <div class="preloader__panel preloader__panel--red"></div>
-      <div class="preloader__panel preloader__panel--black">
-        <div class="preloader__mark">麺</div>
-        <div class="preloader__count"><span data-count>0</span><small>%</small></div>
-        <p class="preloader__note">Heating the broth…</p>
-      </div>
+      <div class="preloader__disc" lang="ja">麺</div>
     </div>
 
     <!-- Fixed visual layers -->
-    <div class="bg" aria-hidden="true"></div>
     <div class="glow" aria-hidden="true"></div>
-    <div class="bg-kanji" aria-hidden="true"><span lang="ja">麺と魂</span></div>
-    <canvas id="webgl" role="img" aria-label="3D bowl of ramen with noodles, shredded chicken, egg halves, jalapeño, bok choy and herbs, with chopsticks resting on top"></canvas>
+    <canvas id="webgl" aria-hidden="true"></canvas>
     <div class="labels" aria-hidden="true">
       <div class="label" data-label="chicken"><span class="label__dot"></span><span class="label__line"></span><span class="label__text"><small>01</small>Shredded Chicken</span></div>
       <div class="label" data-label="jalapeno"><span class="label__dot"></span><span class="label__line"></span><span class="label__text"><small>02</small>Jalapeño</span></div>
@@ -45,9 +41,6 @@
       <div class="label" data-label="egg"><span class="label__dot"></span><span class="label__line"></span><span class="label__text"><small>06</small>Jammy Egg</span></div>
     </div>
     <div class="grain" aria-hidden="true"></div>
-    <div class="progress" aria-hidden="true"><span></span></div>
-    <div class="cursor" aria-hidden="true"></div>
-    <div class="cursor-ring" aria-hidden="true"></div>
 
     <header class="nav">
       <a href="#top" class="nav__logo" aria-label="Ramen House, back to top">
@@ -66,240 +59,278 @@
         <a href="#visit">Visit</a>
       </nav>
       <div class="nav__right">
-        <a class="btn btn--red btn--small" href="tel:+918422966529" data-magnetic>Call to order</a>
+        <a class="btn btn--red btn--small" href="tel:+918422966529" data-magnetic>Call us</a>
+        <button class="nav__motion" type="button" data-motion aria-label="Pause animation" title="Pause animation"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-pause" d="M9 6v12M15 6v12" /><path class="i-play" d="M9 6.5v11l9-5.5z" /></svg></button>
       </div>
+      <div class="nav__bar" aria-hidden="true"><span></span></div>
     </header>
 
+    <!-- Arrow icons, reused below -->
+    <svg class="icons" aria-hidden="true">
+      <symbol id="ne" viewBox="0 0 24 24"><path d="M6 18 18 6M8 6h10v10" /></symbol>
+      <symbol id="up" viewBox="0 0 24 24"><path d="M12 20V4M5 11l7-7 7 7" /></symbol>
+      <symbol id="down" viewBox="0 0 24 24"><path d="M12 4v16M5 13l7 7 7-7" /></symbol>
+    </svg>
+
     <main>
-      <!-- 01 Hero -->
+      <!-- 01 Hero: the logo brought to life. Scrolling makes the red circle flood the screen. -->
       <section class="hero" id="top">
-        <div class="hero__inner container">
-          <p class="kicker hero__eyebrow"><span class="stamp" lang="ja">麺</span>Ramen House · Mumbra, Thane</p>
+        <div class="hero__flood" aria-hidden="true"></div>
+        <div class="hero__pin container">
           <h1 class="hero__title" data-hero-title>
             <span class="sr-only">Ramen House, Mumbra: </span>
-            <span class="line">Where</span>
-            <span class="line">Noodles</span>
-            <span class="line">Meet <em>Soul</em></span>
+            <span class="line">Where Noodles</span>
+            <span class="line">Meet Soul</span>
           </h1>
-          <div class="stage hero__stage" data-stage="hero" aria-hidden="true"></div>
-          <p class="hero__lead">Steaming bowls, glazed bites and midnight comfort, slurped hot in the heart of Mumbra.</p>
-          <div class="hero__cta">
-            <a href="#menu" class="btn btn--red" data-magnetic>Explore the menu</a>
-            <a href="#visit" class="btn btn--ghost" data-magnetic>Find us</a>
+          <div class="stage hero__stage" data-stage="hero" role="img" aria-label="3D bowl of ramen with noodles, shredded chicken, egg halves, jalapeño, bok choy and herbs, with chopsticks resting on top"></div>
+          <div class="hero__copy">
+            <p class="hero__lead">Steaming bowls, glazed bites and midnight comfort, slurped hot in the heart of Mumbra.</p>
+            <div class="actions">
+              <a href="#menu" class="btn btn--main" data-magnetic>See the menu</a>
+              <a href="#visit" class="btn btn--ghost" data-magnetic>Find us</a>
+            </div>
           </div>
+          <dl class="hero__facts">
+            <div><dt>Google rating, Dec 2026</dt><dd>4.2 ★</dd></div>
+            <div><dt>Open</dt><dd>6&nbsp;PM – 1&nbsp;AM</dd></div>
+            <div><dt>Bowls from</dt><dd><span class="rs">₹</span>200</dd></div>
+          </dl>
         </div>
-        <dl class="hero__specs container">
-          <div><dt>Rating</dt><dd>4.2 ★ on Google</dd></div>
-          <div><dt>Open</dt><dd>6 PM – 1 AM</dd></div>
-          <div><dt>Menu</dt><dd>From ₹200</dd></div>
-          <div><dt>Scroll</dt><dd class="scroll-cue">to dig in <span>↓</span></dd></div>
-        </dl>
       </section>
-
-      <div class="tapes" aria-hidden="true">
-        <div class="tape tape--black"><div class="tape__track"><span>Hot broth</span><i>✦</i><span>Cool vibes</span><i>✦</i><span class="jp">ラーメンハウス</span><i>✦</i><span>Mumbra</span><i>✦</i></div></div>
-        <div class="tape tape--red"><div class="tape__track"><span>Ramen</span><i>✦</i><span>Katsu Rice Bowls</span><i>✦</i><span>Korean Glazed</span><i>✦</i><span class="jp">ラーメン</span><i>✦</i><span>Where Noodles Meet Soul</span><i>✦</i></div></div>
-      </div>
 
       <!-- 02 Broth -->
-      <section class="broth section" id="broth">
-        <div class="container split-grid">
-          <div class="split-grid__right">
+      <section class="broth flood" id="broth" data-tone="red" data-arc>
+        <div class="container broth__grid">
+          <div class="stage broth__stage" data-stage="broth" aria-hidden="true"></div>
+          <div class="broth__copy">
             <p class="kicker"><span lang="ja">スープ</span>The broth</p>
-            <h2 class="h2" data-split>Where the broth is hot &amp; the vibes are cool.</h2>
-            <div class="stage broth__stage" data-stage="broth" aria-hidden="true"></div>
-            <p class="lead" data-reveal>Every bowl starts in the pot: a deep, rich broth poured steaming over springy noodles, made to warm you from the first sip to the last slurp.</p>
-            <ul class="chips" data-reveal>
-              <li>Steaming</li>
-              <li>Savoury</li>
-              <li>Soul-warming</li>
-            </ul>
+            <h2 class="h2" data-split>Where the <br />broth is hot <br />&amp; the vibes <br />are cool.</h2>
+            <p class="lead" data-reveal>It starts in the pot: deep, rich broth poured steaming over springy noodles. Warm from the first sip to the last slurp.</p>
           </div>
         </div>
       </section>
 
-      <!-- 03 Anatomy (bowl comes apart) -->
-      <section class="anatomy" id="bowl">
-        <div class="anatomy__sticky">
+      <!-- 03 Anatomy (the bowl comes apart) -->
+      <section class="anatomy flood" id="bowl" data-tone="white" data-arc>
+        <div class="anatomy__pin">
           <div class="container anatomy__head">
-            <p class="kicker"><span lang="ja">具</span>What goes in</p>
             <h2 class="h2" data-split>Built layer by layer.</h2>
-            <p class="anatomy__hint" data-reveal>Keep scrolling and watch it come apart.</p>
+            <p class="anatomy__hint" data-reveal>Six toppings, one bowl. Keep scrolling and watch it come apart.</p>
             <p class="sr-only">In the bowl: shredded chicken, jalapeño, bok choy, cilantro and spring onion, sautéed onion and a jammy egg.</p>
           </div>
           <div class="stage anatomy__stage" data-stage="anatomy" aria-hidden="true"></div>
         </div>
       </section>
 
-      <!-- 04 Menu (horizontal) -->
-      <section class="menu" id="menu">
-        <div class="menu__sticky">
-          <div class="container menu__head">
-            <div>
-              <p class="kicker"><span lang="ja">お品書き</span>The menu</p>
-              <h2 class="h2" data-split>Pick your comfort.</h2>
+      <div class="intro flood" data-tone="white">
+        <div class="container">
+          <p class="kicker"><span lang="ja">お品書き</span>The menu</p>
+          <h2 class="mega" id="menu-title" data-split>Pick your comfort.</h2>
+          <p class="intro__note">The photos show the style of each dish. Your plate may look different.</p>
+        </div>
+        <div class="tapes" aria-hidden="true">
+          <div class="tape tape--red"><div class="tape__track"><span>Ramen</span><i>✦</i><span>Katsu Rice Bowls</span><i>✦</i><span>Korean Glazed</span><i>✦</i><span class="jp">ラーメン</span><i>✦</i><span>Where Noodles Meet Soul</span><i>✦</i></div></div>
+          <div class="tape tape--black"><div class="tape__track"><span>Hot broth</span><i>✦</i><span>Cool vibes</span><i>✦</i><span class="jp">ラーメンハウス</span><i>✦</i><span>Mumbra</span><i>✦</i><span>6 PM to 1 AM</span><i>✦</i></div></div>
+        </div>
+      </div>
+
+      <!-- 04 Menu: each dish floods the screen with its own colour -->
+      <section class="menu" id="menu" aria-labelledby="menu-title">
+        <div class="menu__pin">
+          <article class="slide" data-tone="red" data-dish="ramen">
+            <p class="slide__word" aria-hidden="true"><span>Ramen</span></p>
+            <div class="slide__copy">
+              <p class="slide__jp" lang="ja">ラーメン</p>
+              <h3>Ramen Bowls</h3>
+              <p>Rich broth, springy noodles and a crown of toppings. Pick up the chopsticks and get slurping.</p>
             </div>
-            <div class="menu__progress" aria-hidden="true"><span></span></div>
-          </div>
-          <div class="menu__track">
-            <article class="dish dish--red">
-              <div class="dish__top"><span class="dish__num">01</span><span class="dish__jp" lang="ja">ラーメン</span></div>
-              <div class="dish__art">
-                <img src="/img/menu/ramen-400.webp" srcset="/img/menu/ramen-400.webp 400w, /img/menu/ramen-720.webp 720w" sizes="(max-width: 900px) 72vw, 340px" width="720" height="540" alt="Bowl of ramen with grilled chicken, a soft-boiled egg and spring onion" loading="lazy" decoding="async" />
+            <div class="slide__plate">
+              <div class="plate">
+                <img src="/img/menu/ramen-400.webp" srcset="/img/menu/ramen-400.webp 400w, /img/menu/ramen-720.webp 720w" sizes="(max-width: 900px) 96vw, 720px" width="720" height="540" alt="Ramen in a red bowl, seen from above: noodles in orange broth with grilled meat, a soft-boiled egg and chopped spring onion" loading="lazy" decoding="async" />
               </div>
-              <div class="dish__body">
-                <h3>Ramen Bowls</h3>
-                <p>The house signature. Rich broth, springy noodles and a crown of toppings: the bowl that started it all.</p>
-                <dl class="dish__meta"><div><dt>From</dt><dd>₹200</dd></div><div><dt>Served</dt><dd>Steaming hot</dd></div></dl>
+              <img class="garnish garnish--1" src="/img/garnish/egg-1.webp" width="420" height="359" alt="" loading="lazy" decoding="async" />
+              <img class="garnish garnish--2" src="/img/garnish/herbs-1.webp" width="420" height="338" alt="" loading="lazy" decoding="async" />
+              <img class="garnish garnish--3" src="/img/garnish/jalapeno-1.webp" width="420" height="411" alt="" loading="lazy" decoding="async" />
+            </div>
+            <dl class="slide__meta">
+              <div><dt>From</dt><dd><span class="rs">₹</span>200</dd></div>
+              <div><dt>Served</dt><dd>Steaming hot</dd></div>
+            </dl>
+          </article>
+          <article class="slide" data-tone="deep" data-dish="katsu">
+            <p class="slide__word" aria-hidden="true"><span>Katsu</span></p>
+            <div class="slide__copy">
+              <p class="slide__jp" lang="ja">カツ丼</p>
+              <h3>Katsu Rice Bowls</h3>
+              <p>Golden, crunchy katsu sliced over a warm bed of rice. Crunch first, comfort after.</p>
+            </div>
+            <div class="slide__plate">
+              <div class="plate">
+                <img src="/img/menu/katsu-400.webp" srcset="/img/menu/katsu-400.webp 400w, /img/menu/katsu-720.webp 720w" sizes="(max-width: 900px) 96vw, 720px" width="720" height="540" alt="Crispy breaded katsu, sliced and fanned out over brown sauce in a black bowl, topped with shredded herbs" loading="lazy" decoding="async" />
               </div>
-            </article>
-            <article class="dish dish--deep">
-              <div class="dish__top"><span class="dish__num">02</span><span class="dish__jp" lang="ja">カツ丼</span></div>
-              <div class="dish__art">
-                <img src="/img/menu/katsu-400.webp" srcset="/img/menu/katsu-400.webp 400w, /img/menu/katsu-720.webp 720w" sizes="(max-width: 900px) 72vw, 340px" width="720" height="540" alt="Sliced crispy chicken katsu in a bowl with curry sauce" loading="lazy" decoding="async" />
+              <img class="garnish garnish--1" src="/img/garnish/herbs-1.webp" width="420" height="338" alt="" loading="lazy" decoding="async" />
+              <img class="garnish garnish--2" src="/img/garnish/bokchoy-1.webp" width="420" height="249" alt="" loading="lazy" decoding="async" />
+              <img class="garnish garnish--3" src="/img/garnish/jalapeno-1.webp" width="420" height="411" alt="" loading="lazy" decoding="async" />
+            </div>
+            <dl class="slide__meta">
+              <div><dt>From</dt><dd><span class="rs">₹</span>200</dd></div>
+              <div><dt>Texture</dt><dd>Crispy</dd></div>
+            </dl>
+          </article>
+          <article class="slide" data-tone="white" data-dish="glazed">
+            <p class="slide__word" aria-hidden="true"><span>Glazed</span></p>
+            <div class="slide__copy">
+              <p class="slide__jp" lang="ja">ヤンニョム</p>
+              <h3>Korean Glazed</h3>
+              <p>Sticky, sweet-heat glazed bites with a shine you can spot from across the room.</p>
+            </div>
+            <div class="slide__plate">
+              <div class="plate">
+                <img src="/img/menu/glazed-400.webp" srcset="/img/menu/glazed-400.webp 400w, /img/menu/glazed-720.webp 720w" sizes="(max-width: 900px) 96vw, 720px" width="720" height="540" alt="Chicken wings in a dark, sticky glaze with sesame seeds and coriander, in a black pan" loading="lazy" decoding="async" />
               </div>
-              <div class="dish__body">
-                <h3>Katsu Rice Bowls</h3>
-                <p>Golden, crunchy katsu sliced over a warm bed of rice. Crunch first, comfort after.</p>
-                <dl class="dish__meta"><div><dt>From</dt><dd>₹200</dd></div><div><dt>Texture</dt><dd>Crispy</dd></div></dl>
+              <img class="garnish garnish--1" src="/img/garnish/jalapeno-1.webp" width="420" height="411" alt="" loading="lazy" decoding="async" />
+              <img class="garnish garnish--2" src="/img/garnish/jalapeno-2.webp" width="420" height="226" alt="" loading="lazy" decoding="async" />
+              <img class="garnish garnish--3" src="/img/garnish/herbs-1.webp" width="420" height="338" alt="" loading="lazy" decoding="async" />
+            </div>
+            <dl class="slide__meta">
+              <div><dt>From</dt><dd><span class="rs">₹</span>200</dd></div>
+              <div><dt>Flavour</dt><dd>Sweet heat</dd></div>
+            </dl>
+          </article>
+          <article class="slide" data-tone="black" data-dish="late">
+            <p class="slide__word" aria-hidden="true"><span>Midnight</span></p>
+            <div class="slide__copy">
+              <p class="slide__jp" lang="ja">夜ラーメン</p>
+              <h3>Late-Night Ramen</h3>
+              <p>After work, dinner out or a midnight craving: the broth is ready when you are.</p>
+            </div>
+            <div class="slide__plate">
+              <div class="plate">
+                <img src="/img/menu/late-400.webp" srcset="/img/menu/late-400.webp 400w, /img/menu/late-720.webp 720w" sizes="(max-width: 900px) 96vw, 720px" width="720" height="540" alt="Steaming noodles lifted high out of a bowl with chopsticks" loading="lazy" decoding="async" />
               </div>
-            </article>
-            <article class="dish dish--white">
-              <div class="dish__top"><span class="dish__num">03</span><span class="dish__jp" lang="ja">ヤンニョム</span></div>
-              <div class="dish__art">
-                <img src="/img/menu/glazed-400.webp" srcset="/img/menu/glazed-400.webp 400w, /img/menu/glazed-720.webp 720w" sizes="(max-width: 900px) 72vw, 340px" width="720" height="540" alt="Sticky glazed chicken wings with sesame seeds in a pan" loading="lazy" decoding="async" />
+              <img class="garnish garnish--1" src="/img/garnish/egg-2.webp" width="420" height="394" alt="" loading="lazy" decoding="async" />
+              <img class="garnish garnish--2" src="/img/garnish/bokchoy-1.webp" width="420" height="249" alt="" loading="lazy" decoding="async" />
+              <img class="garnish garnish--3" src="/img/garnish/herbs-1.webp" width="420" height="338" alt="" loading="lazy" decoding="async" />
+            </div>
+            <dl class="slide__meta">
+              <div><dt>Opens</dt><dd>6 PM</dd></div>
+              <div><dt>Closes</dt><dd>1 AM</dd></div>
+            </dl>
+          </article>
+          <article class="slide" data-tone="red" data-dish="all">
+            <p class="slide__word" aria-hidden="true"><span>Menu</span></p>
+            <div class="slide__copy">
+              <p class="slide__jp" lang="ja">メニュー</p>
+              <h3>The Full Menu</h3>
+              <p>See what we're cooking on Instagram, or call us for the full list and today's prices.</p>
+              <a class="btn btn--main" href="https://www.instagram.com/ramenhouseindia/" target="_blank" rel="noopener" data-magnetic>See it on Instagram<span class="sr-only"> (opens in a new tab)</span> <svg class="ico" aria-hidden="true"><use href="#ne" /></svg></a>
+            </div>
+            <div class="slide__plate">
+              <div class="plate">
+                <img src="/img/menu/instagram-400.webp" srcset="/img/menu/instagram-400.webp 400w, /img/menu/instagram-720.webp 720w" sizes="(max-width: 900px) 96vw, 720px" width="720" height="540" alt="Two hands taking a photo of a bowl of soup with a phone" loading="lazy" decoding="async" />
               </div>
-              <div class="dish__body">
-                <h3>Korean Glazed</h3>
-                <p>Sticky, sweet-heat glazed bites with a shine you can spot from across the room.</p>
-                <dl class="dish__meta"><div><dt>From</dt><dd>₹200</dd></div><div><dt>Flavour</dt><dd>Sweet heat</dd></div></dl>
-              </div>
-            </article>
-            <article class="dish dish--gray">
-              <div class="dish__top"><span class="dish__num">04</span><span class="dish__jp" lang="ja">夜ラーメン</span></div>
-              <div class="dish__art">
-                <img src="/img/menu/late-400.webp" srcset="/img/menu/late-400.webp 400w, /img/menu/late-720.webp 720w" sizes="(max-width: 900px) 72vw, 340px" width="720" height="540" alt="Steaming noodles lifted from the bowl with chopsticks" loading="lazy" decoding="async" />
-              </div>
-              <div class="dish__body">
-                <h3>Late-Night Ramen</h3>
-                <p>Open from 6 PM to 1 AM. After work, dinner out or a midnight craving: the broth is ready when you are.</p>
-                <dl class="dish__meta"><div><dt>Opens</dt><dd>6 PM</dd></div><div><dt>Closes</dt><dd>1 AM</dd></div></dl>
-              </div>
-            </article>
-            <a class="dish dish--black" href="https://www.instagram.com/ramenhouseindia/" target="_blank" rel="noopener">
-              <div class="dish__top"><span class="dish__num">05</span><span class="dish__jp" lang="ja">メニュー</span></div>
-              <div class="dish__art">
-                <img src="/img/menu/instagram-400.webp" srcset="/img/menu/instagram-400.webp 400w, /img/menu/instagram-720.webp 720w" sizes="(max-width: 900px) 72vw, 340px" width="720" height="540" alt="Phone taking a photo of a bowl of soup for social media" loading="lazy" decoding="async" />
-              </div>
-              <div class="dish__body">
-                <h3>Full Menu ↗</h3>
-                <p>See the full menu and today's specials on our Instagram. Follow the slurp.</p>
-                <dl class="dish__meta"><div><dt>Prices</dt><dd>From ₹200</dd></div><div><dt>Find us</dt><dd>@ramenhouseindia</dd></div></dl>
-              </div>
-            </a>
+              <img class="garnish garnish--1" src="/img/garnish/jalapeno-2.webp" width="420" height="226" alt="" loading="lazy" decoding="async" />
+              <img class="garnish garnish--2" src="/img/garnish/egg-2.webp" width="420" height="394" alt="" loading="lazy" decoding="async" />
+            </div>
+            <dl class="slide__meta">
+              <div><dt>Prices</dt><dd>From <span class="rs">₹</span>200</dd></div>
+              <div><dt>Open</dt><dd>6&nbsp;PM – 1&nbsp;AM</dd></div>
+            </dl>
+          </article>
+          <div class="tabs" role="group" aria-label="Dishes">
+            <button class="tabs__arrow" type="button" data-step="-1" aria-label="Previous dish"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4M10 5l-7 7 7 7" /></svg></button>
+            <div class="tabs__list">
+              <span class="tabs__mark" aria-hidden="true"></span>
+              <button type="button" data-tab="0" aria-current="true">Ramen</button>
+              <button type="button" data-tab="1">Katsu</button>
+              <button type="button" data-tab="2">Glazed</button>
+              <button type="button" data-tab="3"><span class="wide">Midnight</span><span class="thin">Late</span></button>
+              <button type="button" data-tab="4"><span class="wide">Full menu</span><span class="thin">All</span></button>
+            </div>
+            <button class="tabs__arrow" type="button" data-step="1" aria-label="Next dish"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M14 5l7 7-7 7" /></svg></button>
           </div>
         </div>
       </section>
 
       <!-- 05 Lift -->
-      <section class="lift" id="slurp">
-        <div class="lift__sticky">
+      <section class="lift flood" id="slurp" data-tone="black" data-arc>
+        <div class="lift__pin">
           <div class="container lift__grid">
             <div class="lift__copy">
-            <p class="kicker"><span lang="ja">啜る</span>The ritual</p>
-            <h2 class="lift__words" aria-label="Lift. Slurp. Repeat.">
-              <span class="lift__word" aria-hidden="true">Lift.</span>
-              <span class="lift__word" aria-hidden="true">Slurp.</span>
-              <span class="lift__word" aria-hidden="true">Repeat.</span>
-            </h2>
-            <p class="lift__note">Ramen is meant to be loud. Slurping cools the noodles and pulls in the aroma, so go ahead: nobody here is judging.</p>
+              <h2 class="lift__words" aria-label="Lift. Slurp. Repeat.">
+                <span class="lift__word" aria-hidden="true">Lift.</span>
+                <span class="lift__word" aria-hidden="true">Slurp.</span>
+                <span class="lift__word" aria-hidden="true">Repeat.</span>
+              </h2>
+              <p class="lift__note">Ramen is meant to be loud. Slurping cools the noodles and pulls in the aroma, so go ahead: nobody here is judging.</p>
             </div>
             <div class="stage lift__stage" data-stage="lift" aria-hidden="true"></div>
           </div>
         </div>
       </section>
 
-      <!-- 06 Numbers (bento in the brand palette) -->
-      <section class="stats section" id="numbers">
+      <!-- 06 Numbers -->
+      <section class="facts flood" id="numbers" data-tone="white" data-arc>
         <div class="container">
-          <div class="stats__head">
-            <p class="kicker"><span lang="ja">店</span>House notes</p>
-            <h2 class="h2" data-split>The house, in numbers.</h2>
-          </div>
-          <div class="bento">
-            <div class="tile t-a">
-              <span class="tile__name">Google rating</span>
-              <strong class="tile__big"><span data-countup="4.2" data-decimals="1">4.2</span><small>★</small></strong>
-              <dl class="tile__meta"><div><dt>Source</dt><dd>Google reviews</dd></div><div><dt>Crowd</dt><dd>Hot broth, cool vibes</dd></div></dl>
-            </div>
-            <div class="tile t-b">
-              <span class="tile__name">Menu starts at</span>
-              <strong class="tile__big tile__big--md">₹200</strong>
-              <dl class="tile__meta"><div><dt>Bowls</dt><dd>From ₹200</dd></div><div><dt>Worth</dt><dd>Every slurp</dd></div></dl>
-            </div>
-            <div class="tile t-c">
-              <span class="tile__name">Open</span>
-              <strong class="tile__big tile__big--sm">6&nbsp;PM–1&nbsp;AM</strong>
-            </div>
-            <div class="tile t-d">
-              <span class="tile__name">Find us in</span>
-              <strong class="tile__big tile__big--sm">Mumbra</strong>
-            </div>
-            <div class="tile t-e">
-              <span class="tile__name">Our motto</span>
-              <strong class="tile__kanji" lang="ja">麺と魂</strong>
-              <span class="tile__small">Noodles &amp; Soul</span>
-            </div>
-            <a class="tile t-f" href="https://www.instagram.com/ramenhouseindia/" target="_blank" rel="noopener">
-              <span class="tile__name">Instagram ↗</span>
-              <strong class="tile__mid">@ramenhouseindia</strong>
-            </a>
-            <a class="tile t-g" href="tel:+918422966529">
-              <span class="tile__name">Call us ↗</span>
-              <strong class="tile__mid">+91 84229 66529</strong>
-            </a>
-          </div>
+          <h2 class="h2" data-split>The house, in numbers.</h2>
+          <ul class="facts__list">
+            <li><a class="fact" href="https://maps.google.com/?cid=12399945402458445863" target="_blank" rel="noopener"><span class="fact__label">Google rating, Dec 2026</span><strong>4.2 ★</strong><span class="fact__go">Read the reviews<span class="sr-only"> (opens in a new tab)</span> <svg class="ico" aria-hidden="true"><use href="#ne" /></svg></span></a></li>
+            <li><a class="fact" href="#menu"><span class="fact__label">Menu starts at</span><strong><span class="rs">₹</span>200</strong><span class="fact__go">See the dishes <svg class="ico" aria-hidden="true"><use href="#up" /></svg></span></a></li>
+            <li><a class="fact" href="tel:+918422966529"><span class="fact__label">Open</span><strong>6&nbsp;PM–1&nbsp;AM</strong><span class="fact__go">Call us <svg class="ico" aria-hidden="true"><use href="#ne" /></svg></span></a></li>
+            <li><a class="fact" href="#visit"><span class="fact__label">Find us in</span><strong>Mumbra</strong><span class="fact__go">Get the address <svg class="ico" aria-hidden="true"><use href="#down" /></svg></span></a></li>
+          </ul>
         </div>
       </section>
 
       <!-- 07 Visit -->
-      <section class="visit section" id="visit">
+      <section class="visit flood" id="visit" data-tone="black" data-arc>
         <div class="container visit__grid">
           <div class="visit__copy">
             <p class="kicker"><span lang="ja">アクセス</span>Visit us</p>
-            <h2 class="h2" data-split>Come hungry. Leave with soul.</h2>
+            <h2 class="h2 visit__title" data-split>Come hungry. <br />Leave with soul.</h2>
             <ul class="visit__list" data-reveal>
-              <li><span>Address</span><p>Shop No. 27, MM Valley Complex,<br />Central Heights, Mumbra, Thane</p></li>
+              <li><span>Address</span><p>Shop No. 27, MM Valley Complex, <br class="wide" />Central Heights, Mumbra, Thane</p></li>
               <li><span>Hours</span><p>6:00 PM – 1:00 AM</p></li>
               <li><span>Call</span><p><a href="tel:+918422966529">+91 84229 66529</a></p></li>
-              <li><span>Social</span><p><a href="https://www.instagram.com/ramenhouseindia/" target="_blank" rel="noopener">@ramenhouseindia</a></p></li>
+              <li><span>Social</span><p><a href="https://www.instagram.com/ramenhouseindia/" target="_blank" rel="noopener">@ramenhouseindia<span class="sr-only"> (opens in a new tab)</span></a></p></li>
             </ul>
-            <div class="hero__cta" data-reveal>
-              <a class="btn btn--red" href="https://maps.google.com/?cid=12399945402458445863" target="_blank" rel="noopener" data-magnetic>Get directions ↗</a>
-              <a class="btn btn--ghost" href="tel:+918422966529" data-magnetic>Call now</a>
-            </div>
-            <div class="map" data-reveal>
-              <!-- sandbox: Google's map may draw itself, but can't open windows or move this page -->
-              <iframe title="Map showing Ramen House in Mumbra" loading="lazy" tabindex="-1" sandbox="allow-scripts allow-same-origin" referrerpolicy="strict-origin-when-cross-origin" data-src="https://maps.google.com/maps?cid=12399945402458445863&amp;z=16&amp;output=embed"></iframe>
-              <a class="map__link" href="https://maps.google.com/?cid=12399945402458445863" target="_blank" rel="noopener" aria-label="Open Ramen House in Google Maps"><span class="map__pill">Open in Google Maps ↗</span></a>
+            <div class="actions" data-reveal>
+              <a class="btn btn--main" href="https://maps.google.com/?cid=12399945402458445863" target="_blank" rel="noopener" data-magnetic>Get directions<span class="sr-only"> (opens in a new tab)</span> <svg class="ico" aria-hidden="true"><use href="#ne" /></svg></a>
+              <a class="btn btn--ghost" href="tel:+918422966529" data-magnetic>Call us</a>
             </div>
           </div>
           <div class="stage visit__stage" data-stage="visit" aria-hidden="true"></div>
         </div>
+        <div class="container">
+          <!-- Google is contacted only after "Show the map" is pressed (see main.js and privacy.html) -->
+          <div class="map" data-reveal data-map="https://maps.google.com/maps?cid=12399945402458445863&amp;z=16&amp;output=embed">
+            <svg class="map__pin" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="100" fill="#ED1B24" /><path d="M100 168c-32-40-46-62-46-84a46 46 0 0 1 92 0c0 22-14 44-46 84z" fill="#000" /><circle cx="100" cy="84" r="17" fill="#FAFAFA" /></svg>
+            <div class="map__card">
+              <h3>Find the door</h3>
+              <p>This map comes from Google. If you open it, Google can see your IP address, so it stays off until you say so.</p>
+              <div class="actions">
+                <button class="btn btn--main" type="button" data-show-map>Show the map</button>
+                <a class="btn btn--ghost" href="https://maps.google.com/?cid=12399945402458445863" target="_blank" rel="noopener">Open in Google Maps<span class="sr-only"> (opens in a new tab)</span> <svg class="ico" aria-hidden="true"><use href="#ne" /></svg></a>
+              </div>
+            </div>
+          </div>
+        </div>
       </section>
     </main>
 
-    <footer class="footer">
-      <div class="footer__inner container">
-        <p class="footer__slogan">Where Noodles Meet Soul</p>
-        <p class="footer__brand" data-split aria-label="Ramen House"><span>Ramen</span> <em>House</em></p>
+    <footer class="footer flood" data-tone="red" data-arc>
+      <div class="container footer__inner">
+        <p class="footer__brand" data-split aria-hidden="true"><span>Ramen</span> <em>House</em></p>
         <div class="stage footer__stage" data-stage="footer" aria-hidden="true"></div>
+        <p class="footer__slogan">Where Noodles Meet Soul</p>
         <div class="footer__row">
           <p>© 2026 Ramen House, Mumbra. All rights reserved. Website by Hareth Chelakodan.</p>
           <nav aria-label="Footer">
-            <a href="https://www.instagram.com/ramenhouseindia/" target="_blank" rel="noopener">Instagram</a>
+            <a href="https://www.instagram.com/ramenhouseindia/" target="_blank" rel="noopener">Instagram<span class="sr-only"> (opens in a new tab)</span></a>
             <a href="tel:+918422966529">Call</a>
-            <a href="#top">Back to top ↑</a>
+            <a href="%BASE_URL%privacy.html">Privacy</a>
+            <a href="%BASE_URL%terms.html">Terms</a>
+            <a href="#top">Back to top <svg class="ico" aria-hidden="true"><use href="#up" /></svg></a>
           </nav>
         </div>
       </div>

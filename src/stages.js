@@ -13,16 +13,19 @@ const smooth = (a, b, v) => {
 // chopsticks). padX: room (px) kept free at each side for the topping labels. open: the
 // raised parts may leave the box upward (by this share of the screen height, past the top of
 // the screen) and to the right, up to the screen edge; only for boxes with no text around them.
-// drive(p): values driven by scroll progress p (0..1) through a pinned section.
+// expo: exposure; lower on the white section so pale toppings stand out. dust: floating red dust
+// (black sections only). drive(p): values driven by scroll progress p (0..1) through a pinned section.
 export const STAGES = {
-  hero: { rx: 0.5, maxH: 0.64 },
-  broth: { rx: 1.0, maxH: 0.62 },
+  // the bowl tips toward you while the red floods the screen
+  hero: { rx: 0.42, maxH: 1, dust: 1, drive: (p) => ({ rx: 0.42 + 0.7 * smooth(0.1, 0.9, p) }) },
+  broth: { rx: 1.0, maxH: 0.82 },
   anatomy: {
     rx: 0.3,
     maxH: 1,
     fit: 'explode',
-    padX: 200,
-    steam: 0.25,
+    padX: 140,
+    steam: 0,
+    expo: 0.74,
     drive: (p) => ({ explode: smooth(0.02, 0.42, p) * (1 - smooth(0.88, 1, p)) }),
     m: { rx: 0.2, padX: 0 },
   },
@@ -32,14 +35,15 @@ export const STAGES = {
     fit: 'lift',
     align: 'bottom',
     open: 0.1,
+    dust: 1,
     drive: (p) => ({ lift: smooth(0.06, 0.72, p) }),
     m: { open: 0 }, // phones: the text sits above the bowl, so everything stays in the box
   },
-  visit: { rx: 0.5, maxH: 0.6 },
-  footer: { rx: 1.12, maxH: 0.5 },
+  visit: { rx: 0.5, maxH: 0.7, dust: 1 },
+  footer: { rx: 0.55, maxH: 0.6 },
 };
 
-const DEFAULTS = { rx: 0.5, ry: 0, steam: 1, maxH: 0.7, padX: 0, fit: null, align: 'center', open: 0, drive: null };
+const DEFAULTS = { rx: 0.5, ry: 0, steam: 1, maxH: 0.7, padX: 0, fit: null, align: 'center', open: 0, expo: 1, dust: 0, drive: null };
 
 export class StageDirector {
   constructor(elements) {
@@ -82,7 +86,7 @@ export class StageDirector {
       const vis = Math.max(0, Math.min(r.bottom, vh) - Math.max(top, 0));
       it.score = Math.min(1, vis / need);
       const p = Math.min(1, Math.max(0, (scroll - it.secTop) / Math.max(1, it.secH - vh)));
-      const params = { rx: it.conf.rx, ry: it.conf.ry, steam: it.conf.steam, explode: 0, lift: 0 };
+      const params = { rx: it.conf.rx, ry: it.conf.ry, steam: it.conf.steam, explode: 0, lift: 0, expo: it.conf.expo };
       if (it.conf.drive) Object.assign(params, it.conf.drive(p));
       stages[it.key] = { rect: r, conf: it.conf, params };
       if (!best || it.score > best.score) best = it;

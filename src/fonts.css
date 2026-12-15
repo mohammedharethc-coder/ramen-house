@@ -7,23 +7,16 @@
   src: url('/fonts/dela-gothic-one-400.woff2') format('woff2');
 }
 @font-face {
-  font-family: 'Zen Kaku Gothic New';
+  font-family: 'LINE Seed JP';
   font-style: normal;
   font-weight: 400;
   font-display: swap;
-  src: url('/fonts/zen-kaku-gothic-new-400.woff2') format('woff2');
+  src: url('/fonts/line-seed-jp-400.woff2') format('woff2');
 }
 @font-face {
-  font-family: 'Zen Kaku Gothic New';
+  font-family: 'LINE Seed JP';
   font-style: normal;
-  font-weight: 500;
+  font-weight: 800;
   font-display: swap;
-  src: url('/fonts/zen-kaku-gothic-new-500.woff2') format('woff2');
-}
-@font-face {
-  font-family: 'Zen Kaku Gothic New';
-  font-style: normal;
-  font-weight: 700;
-  font-display: swap;
-  src: url('/fonts/zen-kaku-gothic-new-700.woff2') format('woff2');
+  src: url('/fonts/line-seed-jp-800.woff2') format('woff2');
 }

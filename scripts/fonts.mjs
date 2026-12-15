@@ -1,6 +1,6 @@
 // Self-hosted, trimmed web fonts.
-// Downloads from Google Fonts only the glyphs this site uses (every Latin letter and
-// symbol, plus the Japanese characters found in index.html and src/), saves them in
+// Downloads from Google Fonts only the glyphs this site uses (every unaccented Latin
+// letter and symbol, accented ones the pages use, plus the Japanese characters found in the .html pages and src/), saves them in
 // public/fonts and writes src/fonts.css. Run `npm run fonts` again after adding new
 // Japanese words or symbols to the page.
 import { readFileSync, readdirSync, writeFileSync, mkdirSync, rmSync } from 'node:fs';
@@ -11,12 +11,12 @@ const FAMILIES = [
   // display face: headings, numbers and every Japanese character
   { family: 'Dela Gothic One', query: 'Dela+Gothic+One', slug: 'dela-gothic-one', cjk: true },
   // body face: Latin only (Japanese text always uses the display face)
-  { family: 'Zen Kaku Gothic New', query: 'Zen+Kaku+Gothic+New:wght@400;500;700', slug: 'zen-kaku-gothic-new', cjk: false },
+  { family: 'LINE Seed JP', query: 'LINE+Seed+JP:wght@400;800', slug: 'line-seed-jp', cjk: false },
 ];
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const source = [
-  readFileSync(join(root, 'index.html'), 'utf8'),
+  ...readdirSync(root).filter((f) => f.endsWith('.html')).map((f) => readFileSync(join(root, f), 'utf8')),
   ...readdirSync(join(root, 'src'), { recursive: true })
     .filter((f) => /\.(js|css)$/.test(f) && !f.endsWith('fonts.css'))
     .map((f) => readFileSync(join(root, 'src', f), 'utf8')),
@@ -24,7 +24,7 @@ const source = [
 
 const latin = new Set();
 for (let c = 0x20; c < 0x7f; c++) latin.add(String.fromCharCode(c));
-for (let c = 0xa0; c <= 0xff; c++) latin.add(String.fromCharCode(c));
+for (const ch of source) if (ch.codePointAt(0) >= 0xa0 && ch.codePointAt(0) < 0x2e80) latin.add(ch); // é, ñ, © ... as used
 for (const ch of '–—‘’“”…·•₹★✦↗↓↑→←×✓') latin.add(ch);
 const japanese = new Set([...source].filter((ch) => ch.codePointAt(0) >= 0x2e80));
 

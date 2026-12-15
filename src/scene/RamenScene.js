@@ -69,10 +69,11 @@ export class RamenScene {
     this.time = 0;
     this.vel = 0;
     this.ptr = { x: 0, y: 0 };
-    this.pose = { rx: 0.5, ry: 0, explode: 0, lift: 0, steam: 1 };
+    this.pose = { rx: 0.5, ry: 0, explode: 0, lift: 0, steam: 1, expo: 1 };
     this.cur = null; // stage the bowl is drawn in
     this.show = 0; // 0..1 while hopping between stages
     this.growing = false;
+    this.dustAmt = 0;
     this.bowlScreen = { x: 0, y: 0, d: 0, vis: 0 };
     this.toppings = [];
     this._hulls = {};
@@ -289,7 +290,7 @@ export class RamenScene {
       basePos,
       baseQuat: new THREE.Quaternion(),
       target: targetPos,
-      targetNarrow: new THREE.Vector3(col * 1.3, 2.0 + row * 1.6, 0.3),
+      targetNarrow: new THREE.Vector3(col * 1.3, 2.95 + row * 1.45, 0.3),
       targetQuat: new THREE.Quaternion().setFromEuler(targetEuler),
       scale: opts.scale ?? 1,
       pack: opts.pack || null,
@@ -469,7 +470,7 @@ export class RamenScene {
     herbs.add(cil, rings);
 
     // ---- Soft sautéed onion strips
-    const onionMat = new THREE.MeshPhysicalMaterial({ color: 0xdcb07a, roughness: 0.2, clearcoat: 0.9, emissive: 0x2a1400 });
+    const onionMat = new THREE.MeshPhysicalMaterial({ color: 0xc98d45, roughness: 0.2, clearcoat: 0.9, emissive: 0x2a1400 });
     const onion = new THREE.Group();
     const onionPack = [];
     for (let i = 0; i < 9; i++) {
@@ -488,10 +489,10 @@ export class RamenScene {
 
     // Order = left-to-right order on the exploded arc and the stagger order.
     this._addTopping('chicken', chicken, new THREE.Vector3(0.25, surfaceY(0.25, 0.3) + 0.08, 0.3), arc(162), new THREE.Euler(0.7, 0, 0));
-    this._addTopping('jalapeno', jal, new THREE.Vector3(jalC.x, jalY, jalC.z), arc(134), new THREE.Euler(1.15, 0, 0), { pack: jalPack });
-    this._addTopping('bokchoy', bok, new THREE.Vector3(0.45, BROTH_Y + 0.12, -0.55), arc(104, 3.3, 1.9), new THREE.Euler(0.9, 0.15, 0), { scale: 0.78, pack: bokPack });
-    this._addTopping('herbs', herbs, new THREE.Vector3(herbC.x, herbY, herbC.z), arc(76), new THREE.Euler(0.9, 0, 0), { scale: 0.55 });
-    this._addTopping('onion', onion, new THREE.Vector3(0.7, surfaceY(0.7, 0.75) + 0.06, 0.75), arc(46), new THREE.Euler(0.8, 0, 0), { pack: onionPack });
+    this._addTopping('jalapeno', jal, new THREE.Vector3(jalC.x, jalY, jalC.z), arc(141), new THREE.Euler(1.15, 0, 0), { scale: 1.1, pack: jalPack });
+    this._addTopping('bokchoy', bok, new THREE.Vector3(0.45, BROTH_Y + 0.12, -0.55), arc(106, 3.3, 2.25), new THREE.Euler(0.9, 0.15, 0), { scale: 0.92, pack: bokPack });
+    this._addTopping('herbs', herbs, new THREE.Vector3(herbC.x, herbY, herbC.z), arc(76), new THREE.Euler(0.9, 0, 0), { scale: 0.68 });
+    this._addTopping('onion', onion, new THREE.Vector3(0.7, surfaceY(0.7, 0.75) + 0.06, 0.75), arc(46), new THREE.Euler(0.8, 0, 0), { scale: 1.2, pack: onionPack });
     this._addTopping('egg', egg, new THREE.Vector3(-1.3, surfaceY(-1.3, 0.3) + 0.16, 0.3), arc(18), new THREE.Euler(0.3, -0.5, 0.2));
 
     // Each topping's own size, used to fit the exploded view inside its stage.
@@ -631,6 +632,11 @@ export class RamenScene {
     for (const tp of this.toppings) if (tp.label) tp.label._w = 0;
   }
 
+  // Phones: the raised chopsticks get shorter, so the bowl itself can stay big.
+  _chopLen(l) {
+    return this.narrow ? 1 - 0.4 * smooth(0, 0.32, l) : 1;
+  }
+
   // Chopstick transform for lift value l at turntable angle spinAngle (rig space). Returns the lift phase.
   _chopAt(l, spinAngle, outPos, outQuat) {
     const a = smooth(0, 0.32, l);
@@ -639,7 +645,7 @@ export class RamenScene {
     const restPos = this._v3.copy(this.chopRest.pos).applyQuaternion(qSpin).add(this.spinner.position);
     const restQ = this._q4.copy(qSpin).multiply(this.chopRest.quat);
     outPos.lerpVectors(restPos, this.chopGrab.pos, a);
-    outPos.y += Math.sin(a * Math.PI) * 1.4 + b * LIFT_RAISE;
+    outPos.y += Math.sin(a * Math.PI) * (this.narrow ? 0.9 : 1.4) + b * LIFT_RAISE;
     outQuat.slerpQuaternions(restQ, this.chopGrab.quat, a);
     return b;
   }
@@ -682,7 +688,7 @@ export class RamenScene {
       for (let i = 0; i < 8; i++) {
         for (let j = 1; j <= 12; j++) {
           this._chopAt(j / 12, (i / 8) * Math.PI * 2, pos, q);
-          pts.push(pos.clone(), new THREE.Vector3(0, CHOP_L, 0).applyQuaternion(q).add(pos));
+          pts.push(pos.clone(), new THREE.Vector3(0, CHOP_L * this._chopLen(j / 12), 0).applyQuaternion(q).add(pos));
         }
       }
     }
@@ -761,7 +767,8 @@ export class RamenScene {
   }
 
   update(dt, frame, pointer, velocity = 0) {
-    this.time += dt;
+    const idle = this.still ? 0 : dt; // "Pause animation": only what the visitor's scroll causes still moves
+    this.time += idle;
     const t = this.time;
     const p = this.pose;
 
@@ -786,15 +793,15 @@ export class RamenScene {
     if (st) for (const k in st.params) p[k] = damp(p[k], st.params[k], 4.2, dt);
     const pop = this.growing ? easeOutBack(this.show) : this.show * this.show;
 
-    this.ptr.x = damp(this.ptr.x, pointer.x, 3, dt);
-    this.ptr.y = damp(this.ptr.y, pointer.y, 3, dt);
-    this.vel = damp(this.vel, Math.max(-60, Math.min(60, velocity)), 4, dt);
+    this.ptr.x = damp(this.ptr.x, this.still ? 0 : pointer.x, 3, dt);
+    this.ptr.y = damp(this.ptr.y, this.still ? 0 : pointer.y, 3, dt);
+    this.vel = damp(this.vel, this.still ? 0 : Math.max(-60, Math.min(60, velocity)), 4, dt);
     const intro = this.intro;
     const vis = pop * easeOutBack(intro);
 
     // Turntable spin, nudged by scroll speed; it settles while the bowl is taken apart
     // and whirls while hopping.
-    this.spin += dt * (0.3 * (1 - 0.9 * p.explode) * (1 - 0.85 * p.lift) + 5 * (1 - pop)) + this.vel * 0.0012;
+    this.spin += idle * (0.3 * (1 - 0.9 * p.explode) * (1 - 0.85 * p.lift) + 5 * (1 - pop)) + this.vel * 0.0012;
     this.spinner.rotation.y = this.spin - (1 - intro) * 2.5;
 
     let k = 1e-4;
@@ -832,6 +839,7 @@ export class RamenScene {
 
     // Chopsticks: rest on the rim -> dip in -> lift the noodles.
     const b = this._chopAt(p.lift, this.spinner.rotation.y, this.chop.position, this.chop.quaternion);
+    this.chop.scale.y = this._chopLen(p.lift);
     if (b > 0) {
       this._q3.setFromAxisAngle(this._x, Math.sin(t * 2.2) * 0.04 * b);
       this.chop.quaternion.multiply(this._q3);
@@ -865,7 +873,7 @@ export class RamenScene {
     // Steam rises straight up in world space, whatever the bowl's tilt.
     const steamAmt = p.steam * vis;
     for (const s of this.steam) {
-      s.life += dt * s.speed;
+      s.life += idle * s.speed;
       if (s.life > 1) {
         s.life -= 1;
         this._seedSteam(s);
@@ -880,10 +888,14 @@ export class RamenScene {
       );
       s.sp.scale.setScalar((0.7 + L * 2.0) * k);
       s.sp.material.opacity = Math.sin(L * Math.PI) ** 1.5 * 0.14 * steamAmt;
-      s.sp.material.rotation += dt * s.rot;
+      s.sp.material.rotation += idle * s.rot;
       s.sp.visible = s.sp.material.opacity > 0.001;
     }
 
+    this.renderer.toneMappingExposure = 1.05 * p.expo;
+    this.dustAmt = damp(this.dustAmt, st && st.conf.dust ? 1 : 0, 4, dt);
+    this.dust.visible = this.dustAmt > 0.02;
+    this.dust.material.opacity = 0.55 * this.dustAmt;
     this.dust.rotation.y = t * 0.012 + this.ptr.x * 0.04;
     this.dust.position.y = Math.sin(t * 0.2) * 0.3 - this.ptr.y * 0.2;
 
@@ -919,7 +931,7 @@ export class RamenScene {
       el.classList.toggle('is-left', left);
       // The dot sits on the topping; the line is long enough to carry the text clear of it.
       const rpx = (tp.radius * tp.group.scale.x * (this.fitK || 0) * this.focal) / CAM_Z;
-      const reach = 2 * Math.round(Math.max(below ? 7 : 14, rpx * (below ? 0.4 : 0.375)));
+      const reach = 2 * Math.round(Math.max(below ? 7 : 14, rpx * (below ? 0.3 : 0.5)));
       if (reach !== el._reach) {
         el._reach = reach;
         el.style.setProperty('--reach', reach + 'px');

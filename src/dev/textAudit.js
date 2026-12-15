@@ -5,8 +5,8 @@
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 // .sr-only text is for screen readers and search engines only: it is never drawn.
-const SKIP = '.labels, .bg-kanji, .preloader, .cursor, .cursor-ring, .sr-only, script, style, noscript, [data-audit-skip]';
-const BLOCK = 'h1,h2,h3,p,li,dt,dd,a,button,strong,small,.tile__name,.kicker,.lift__word,.tape__track,.footer__brand';
+const SKIP = '.labels, .preloader, .drawer, .sr-only, script, style, noscript, [data-audit-skip]';
+const BLOCK = 'h1,h2,h3,p,li,dt,dd,a,button,strong,small,.kicker,.slide__word,.lift__word,.tape__track,.footer__brand';
 
 function alphaOf(color) {
   const m = color.match(/rgba?\(([^)]+)\)/);
@@ -136,6 +136,7 @@ export async function auditText({ scene, stages, lenis, step = 0.1, threshold = 
       if (op < 0.2) continue;
       const range = document.createRange();
       range.selectNodeContents(it.n);
+      const lineH = parseFloat(getComputedStyle(it.n.parentElement).lineHeight) || Infinity;
       for (const r of range.getClientRects()) {
         if (r.bottom < 0 || r.top > innerHeight || r.width < 2) continue;
         let tot = 0;
@@ -147,9 +148,12 @@ export async function auditText({ scene, stages, lenis, step = 0.1, threshold = 
           }
         }
         // fixed UI (nav) floats over everything by design; the pixel test above still covers it
+        // Big display type is set tighter than the font's own box, whose empty top and bottom then
+        // stick out of the line: use the line itself.
+        const spare = Math.max(0, (r.height - lineH) / 2);
         if (!it.fixed) for (const [key, sr] of stageRects) {
           const ix = Math.min(r.right, sr.right) - Math.max(r.left, sr.left);
-          const iy = Math.min(r.bottom, sr.bottom) - Math.max(r.top, sr.top);
+          const iy = Math.min(r.bottom - spare, sr.bottom) - Math.max(r.top + spare, sr.top);
           if (ix > 2 && iy > 2) {
             const k2 = 'in stage ' + key + ': ' + it.block.textContent.replace(/\s+/g, ' ').trim().slice(0, 40);
             const h = hits.get(k2) || { text: k2, at: new Set(), worst: 0 };
