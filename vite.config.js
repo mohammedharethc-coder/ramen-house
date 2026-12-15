@@ -89,6 +89,12 @@ function seo(mode) {
           addressCountry: 'IN',
         },
         geo: { '@type': 'GeoCoordinates', latitude: 19.1740252, longitude: 73.030411 },
+        openingHoursSpecification: {
+          '@type': 'OpeningHoursSpecification',
+          dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
+          opens: '12:00',
+          closes: '23:00',
+        },
         hasMap: MAPS,
         sameAs: ['https://www.instagram.com/ramenhouseindia/', MAPS],
         image: ['/og-image.jpg', ...photos()].map(abs),

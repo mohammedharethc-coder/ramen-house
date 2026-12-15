@@ -63,7 +63,7 @@ Fonts: Dela Gothic One (headings, numbers and kanji) and Zen Kaku Gothic New (bo
 ## Content to confirm with the client
 
 - Menu cards (`index.html`, the `.dish` cards): each category shows "From ₹200" as a placeholder starting price. Replace it with real dishes and prices when available.
-- Hours: 12:00 PM – 11:00 PM, as given by the owner. The days of the week (and any weekly closing day) are not on the site yet.
+- Hours: 12:00 PM – 11:00 PM, confirmed by the owner. The data for Google (`vite.config.js`) lists them for all seven days, as the Google listing does; change it there if there is a weekly closing day.
 - The 3D bowl is modelled on a reference photo from the owner: curly noodles in amber broth with shredded chicken, bok choy, jammy egg halves, jalapeño, cilantro, spring onion and sautéed onion. Adjust the labels in `index.html` if the house bowl differs.
 - Rating (4.2 on Google) comes from the Google listing as of December 2026.
 - Menu card photos (`public/img/menu/`) and the link-preview image (`public/og-image.jpg`) are stock photos, free for commercial use under the [Unsplash License](https://unsplash.com/license). Swap them for the restaurant's own food photos when available (same file names; 720×540 and 400×300 WebP, and 1200×630 JPG for the preview). Credits:
